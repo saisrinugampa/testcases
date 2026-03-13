@@ -1,0 +1,424 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context Grounding Tester</title>
+  <style>
+    :root {
+      --bg-1: #f6efe3;
+      --bg-2: #e3f4ef;
+      --ink: #122430;
+      --accent-1: #e26d33;
+      --accent-2: #168579;
+      --panel: #ffffffd9;
+      --line: #c8d7df;
+      --ok: #15623f;
+      --bad: #a92d2d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #ffcf9c 0, transparent 32%),
+        radial-gradient(circle at 90% 90%, #9de9d8 0, transparent 30%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+    }
+    .hero {
+      border: 1px solid #fff;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #fff8efcc, #ecfffacc);
+      box-shadow: 0 10px 26px #10393b1a;
+      padding: 22px;
+      animation: rise 280ms ease;
+    }
+    @keyframes rise { from {opacity: 0; transform: translateY(8px);} to {opacity: 1; transform: translateY(0);} }
+    h1 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2.2rem); }
+    .subtitle { margin-top: 8px; opacity: .86; }
+
+    .card {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 14px;
+      box-shadow: 0 6px 16px #11212d12;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 6px; }
+    .q-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .q-item label {
+      font-size: .86rem;
+      margin-bottom: 4px;
+    }
+    .q-item input {
+      width: 100%;
+      border: 1px solid #b5c6cf;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font: inherit;
+      background: #ffffffeb;
+      color: var(--ink);
+    }
+    .q-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .q-status {
+      min-width: 96px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: .74rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: #ffffffcc;
+    }
+    .q-status.pending { color: #6a7480; }
+    .q-status.running { color: #0a5f95; border-color: #97c7e8; background: #eaf6ff; }
+    .q-status.correct { color: #fff; border-color: var(--ok); background: var(--ok); }
+    .q-status.incorrect { color: #fff; border-color: var(--bad); background: var(--bad); }
+    .progress-wrap {
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 999px;
+      background: #e9f0f3;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid #d3e1e8;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      transition: width 180ms ease;
+    }
+    .progress-text {
+      margin-top: 6px;
+      font-size: .82rem;
+      font-weight: 700;
+      color: #365164;
+    }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      resize: vertical;
+      border: 1px solid #b5c6cf;
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+      background: #ffffffeb;
+      color: var(--ink);
+    }
+    .hint { margin: 8px 0 0; font-size: .84rem; opacity: .76; font-family: "IBM Plex Mono", Consolas, monospace; }
+
+    .actions { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 18px;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 8px 18px #2d584333;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .error { color: #8f1f1f; font-weight: 700; margin-top: 8px; }
+    .summary {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #ffffffd9;
+      border: 1px solid var(--line);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffe3;
+      box-shadow: 0 8px 20px #15353a1f;
+      margin-top: 14px;
+    }
+    th, td { border-bottom: 1px solid #dde7ec; text-align: left; vertical-align: top; padding: 10px; }
+    th { background: #f0faf7; }
+    .badge {
+      display: inline-block;
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .ok { background: var(--ok); }
+    .bad { background: var(--bad); }
+    pre {
+      margin-top: 12px;
+      background: #ffffffd9;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      overflow: auto;
+      font-size: .84rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Context Grounding Tester</h1>
+      <p class="subtitle">Configured from `.env`: OpenRouter answer model + OpenAI validator model. Submit only 10 questions.</p>
+    </section>
+
+    <form id="eval-form" class="card">
+      <label>10 Questions</label>
+      <div id="q-grid" class="q-grid"></div>
+      <p class="hint">All 10 questions are sent automatically to the API on click.</p>
+      <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+      <div id="progress-text" class="progress-text">Progress: 0/10</div>
+      <div class="actions">
+        <button id="run-btn" type="submit">Run Evaluation</button>
+        <button id="sample-btn" type="button">Load Sample 10</button>
+        <span id="status" class="hint"></span>
+      </div>
+      <div id="error" class="error"></div>
+    </form>
+
+    <section id="results"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById("eval-form");
+    const runBtn = document.getElementById("run-btn");
+    const statusEl = document.getElementById("status");
+    const errorEl = document.getElementById("error");
+    const resultsEl = document.getElementById("results");
+    const sampleBtn = document.getElementById("sample-btn");
+    const qGrid = document.getElementById("q-grid");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const API_DELAY_MS = 1200;
+
+    function buildQuestionInputs() {
+      let html = "";
+      for (let i = 1; i <= 10; i += 1) {
+        html += `<div class="q-item">
+          <label for="q${i}">Question ${i}</label>
+          <div class="q-row">
+            <input id="q${i}" type="text" placeholder="Enter question ${i}" />
+            <span id="q${i}-status" class="q-status pending">Pending</span>
+          </div>
+        </div>`;
+      }
+      qGrid.innerHTML = html;
+    }
+
+    function getQuestionsFromInputs() {
+      const values = [];
+      for (let i = 1; i <= 10; i += 1) {
+        const value = document.getElementById(`q${i}`).value.trim();
+        if (!value) return null;
+        values.push(value);
+      }
+      return values;
+    }
+
+    function loadSampleQuestions() {
+      const samples = [
+        "When did the AI Help Desk pilot start, and how long is it planned to run?",
+        "Which three library branches are included in the pilot?",
+        "What is the total budget cap, and how is funding split between sources?",
+        "Name two categories of advice the assistant is explicitly not allowed to provide.",
+        "What action is required before answering users under age 16?",
+        "What are the Sunday operating hours for the pilot?",
+        "How does the current wait time compare with the target wait time KPI?",
+        "Has the pilot already met the 65% routine auto-resolution target? Explain briefly.",
+        "Under what condition will the pilot be paused for audit before expansion?",
+        "What cloud provider hosts the pilot system?"
+      ];
+      for (let i = 1; i <= 10; i += 1) {
+        document.getElementById(`q${i}`).value = samples[i - 1];
+      }
+      resetQuestionStatuses();
+      updateProgress(0, 10);
+    }
+
+    function setQuestionStatus(index, state, text) {
+      const el = document.getElementById(`q${index}-status`);
+      if (!el) return;
+      el.className = `q-status ${state}`;
+      el.textContent = text;
+    }
+
+    function resetQuestionStatuses() {
+      for (let i = 1; i <= 10; i += 1) {
+        setQuestionStatus(i, "pending", "Pending");
+      }
+    }
+
+    function updateProgress(done, total) {
+      const percent = Math.round((done / total) * 100);
+      progressBar.style.width = `${percent}%`;
+      progressText.textContent = `Progress: ${done}/${total} (${percent}%)`;
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderTable(rows) {
+      const body = rows.map((row) => {
+        const klass = row.status === "Correct" ? "ok" : "bad";
+        return `<tr>
+          <td>${escapeHtml(row.input)}</td>
+          <td>${escapeHtml(row.output)}</td>
+          <td><span class="badge ${klass}">${row.status}</span></td>
+          <td>${escapeHtml(row.validator_reason || "")}</td>
+        </tr>`;
+      }).join("");
+
+      return `<table>
+        <thead><tr><th>Input</th><th>Output</th><th>Correct/Incorrect</th><th>Validator Reason</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>`;
+    }
+
+    function renderResponse(data) {
+      const rows = Array.isArray(data?.table) ? data.table : [];
+      const correct = rows.filter((r) => r.status === "Correct").length;
+      const incorrect = rows.length - correct;
+      const markdown = typeof data?.markdown_table === "string" ? data.markdown_table : "";
+
+      return `
+        <div class="summary">
+          <span class="pill">Total: ${rows.length}</span>
+          <span class="pill">Correct: ${correct}</span>
+          <span class="pill">Incorrect: ${incorrect}</span>
+        </div>
+        ${renderTable(rows)}
+        <pre>${escapeHtml(markdown)}</pre>
+      `;
+    }
+
+    async function readErrorMessage(res) {
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const payload = await res.json();
+        return payload.detail || "Evaluation failed";
+      }
+      return await res.text();
+    }
+
+    async function evaluateOne(question) {
+      const res = await fetch("/api/evaluate-one", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      if (!res.ok) {
+        const message = await readErrorMessage(res);
+        throw new Error(message || "Evaluation failed");
+      }
+      const data = await res.json();
+      if (!data?.row) {
+        throw new Error("Invalid API response: missing row");
+      }
+      return data.row;
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorEl.textContent = "";
+      resultsEl.innerHTML = "";
+
+      const questions = getQuestionsFromInputs();
+      if (!questions) {
+        errorEl.textContent = "Please fill all 10 questions.";
+        return;
+      }
+
+      runBtn.disabled = true;
+      sampleBtn.disabled = true;
+      statusEl.textContent = "Running answer + validator models...";
+      resetQuestionStatuses();
+      updateProgress(0, 10);
+
+      try {
+        const rows = [];
+        for (let i = 0; i < questions.length; i += 1) {
+          const qNo = i + 1;
+          setQuestionStatus(qNo, "running", "Running...");
+          statusEl.textContent = `Running question ${qNo}/10...`;
+          const row = await evaluateOne(questions[i]);
+          rows.push(row);
+          if (row.status === "Correct") {
+            setQuestionStatus(qNo, "correct", "Correct");
+          } else {
+            setQuestionStatus(qNo, "incorrect", "Incorrect");
+          }
+          updateProgress(qNo, 10);
+          if (qNo < questions.length) {
+            statusEl.textContent = `Waiting ${API_DELAY_MS}ms to avoid rate limits...`;
+            await wait(API_DELAY_MS);
+          }
+        }
+
+        const markdown = [
+          "| Input | Output | Correct/Incorrect |",
+          "|---|---|---|",
+          ...rows.map((r) => `| ${r.input.replaceAll("|", "\\|")} | ${r.output.replaceAll("|", "\\|").replaceAll("\n", "<br>")} | ${r.status} |`)
+        ].join("\n");
+
+        resultsEl.innerHTML = renderResponse({ table: rows, markdown_table: markdown });
+        statusEl.textContent = "Completed.";
+      } catch (err) {
+        errorEl.textContent = String(err?.message || "Request failed.");
+        statusEl.textContent = "";
+      } finally {
+        runBtn.disabled = false;
+        sampleBtn.disabled = false;
+      }
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      loadSampleQuestions();
+      errorEl.textContent = "";
+    });
+
+    buildQuestionInputs();
+    loadSampleQuestions();
+  </script>
+</body>
+</html>
+

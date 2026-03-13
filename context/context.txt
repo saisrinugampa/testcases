@@ -1,0 +1,34 @@
+﻿Topic: Harbor City Public Library AI Help Desk Pilot
+
+Harbor City launched a six-month AI Help Desk pilot on January 10, 2026, across three library branches:
+Central Library, Northside Branch, and Riverside Branch. The goal is to reduce average wait times for
+routine member questions while keeping complex requests with human librarians.
+
+The pilot has a budget cap of $180,000. Funding is split into $120,000 from the city innovation fund and
+$60,000 from a state digital access grant. The contract was awarded to BrightLeaf Systems after a public
+RFP process with four bidders.
+
+Key service rules:
+1. The AI assistant can answer catalog search help, membership renewal guidance, opening hours, and event listings.
+2. The AI assistant cannot provide legal advice, medical advice, tax guidance, or immigration recommendations.
+3. For users under age 16, the assistant must show a parental guidance notice before answering.
+4. If confidence is low, the system must route the chat to a human librarian.
+
+Operating schedule:
+- Weekdays: 9:00 AM to 8:00 PM
+- Saturdays: 10:00 AM to 6:00 PM
+- Sundays: Closed
+
+Pilot KPIs (targets):
+- Reduce average queue wait time from 14 minutes to under 8 minutes.
+- Resolve at least 65% of routine questions without human handoff.
+- Maintain user satisfaction score of 4.2/5 or higher.
+
+Current status report dated March 1, 2026:
+- Average queue wait time is 9.5 minutes.
+- Routine auto-resolution rate is 61%.
+- User satisfaction is 4.4/5.
+- 18% of sessions were handed off to human librarians.
+
+The city council review is scheduled for July 20, 2026. If two or more KPI targets are missed at the end
+of the six-month period, the pilot will be paused for audit before any expansion.
